@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b14">
+  <title>GAMEVERSE — O‘yinlar olami</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #090b14;
+      --panel: #111522;
+      --panel-2: #171c2c;
+      --line: rgba(255,255,255,.08);
+      --muted: #8d94a9;
+      --text: #f5f6fc;
+      --lime: #c6ff4d;
+      --purple: #a583ff;
+      --pink: #ff6baf;
+      --cyan: #66e6ff;
+      font-family: "DM Sans", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 70% 0%, rgba(111,77,212,.12), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      min-width: 320px;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1440px; margin: auto; padding: 0 42px; }
+
+    .topbar {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-family: "Space Grotesk",sans-serif; font-weight: 700; letter-spacing: 1.4px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border-radius: 11px; color: #10130a; background: var(--lime);
+      font-size: 19px; box-shadow: 0 0 22px rgba(198,255,77,.25);
+    }
+    .brand span:last-child { font-size: 16px; }
+    .brand em { color: var(--lime); font-style: normal; }
+    .nav { display: flex; align-items: center; gap: 30px; color: #a5aabd; font-size: 13px; }
+    .nav a { transition: color .2s; }
+    .nav a:hover, .nav a.active { color: var(--lime); }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .icon-button, .avatar-button {
+      border: 1px solid var(--line); background: var(--panel); height: 39px;
+      display: grid; place-items: center; border-radius: 12px;
+    }
+    .icon-button { width: 39px; color: #c8cce0; }
+    .avatar-button { display: flex; gap: 9px; padding: 4px 11px 4px 5px; font-size: 12px; }
+    .avatar { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 9px; background: linear-gradient(140deg,#a583ff,#53d9e8); font-size: 16px; }
+    .mobile-menu { display: none; }
+
+    .hero {
+      margin: 28px 0 35px; min-height: 390px; position: relative; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.1); border-radius: 24px;
+      background:
+        linear-gradient(90deg, rgba(12,13,23,.96) 0%, rgba(12,13,23,.86) 35%, rgba(12,13,23,.08) 100%),
+        linear-gradient(0deg, rgba(9,11,20,.32), transparent 60%),
+        url("https://images.openai.com/static-rsc-4/k9CqExWAg6xHv9MJdOMUggUgF3J_vu95GdIL6A4rrH7HBdQslgnh4KuxDqGWoNunTT2rf4uGB0HrG1QfohjmtqIfYY7PuPG3W5npTah6QE6iYUv_Kcew3rpxw3-yqzc2dgbNbyZGXgSNbfFMlvm7SV1qKoD5iBvvOpMJMphIslk?purpose=inline") center 42% / cover,
+        #242345;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 330px; height: 330px; border-radius: 50%;
+      right: 12%; top: -190px; border: 1px solid rgba(198,255,77,.2);
+      box-shadow: 0 0 0 35px rgba(198,255,77,.025), 0 0 0 70px rgba(198,255,77,.02);
+    }
+    .hero-content { position: relative; z-index: 1; padding: 54px 58px; max-width: 650px; }
+    .eyebrow { color: var(--lime); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.3px; }
+    .hero h1 { font-family: "Space Grotesk",sans-serif; font-size: clamp(42px,6.2vw,76px); line-height: .98; letter-spacing: -3.4px; margin: 17px 0 14px; }
+    .hero h1 span { color: var(--lime); }
+    .hero p { color: #bdc0cf; max-width: 390px; line-height: 1.7; font-size: 14px; margin: 0 0 25px; }
+    .button-primary, .button-secondary {
+      border: 0; border-radius: 11px; padding: 13px 18px; font-weight: 700; font-size: 12px;
+      transition: transform .18s, filter .18s;
+    }
+    .button-primary { background: var(--lime); color: #111509; box-shadow: 0 7px 25px rgba(198,255,77,.15); }
+    .button-secondary { background: rgba(255,255,255,.08); border: 1px solid var(--line); }
+    .button-primary:hover, .button-secondary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .hero-foot { position: absolute; z-index: 1; right: 30px; bottom: 24px; color: rgba(255,255,255,.7); font-size: 10px; letter-spacing: 1px; }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 0 0 18px; }
+    .section-heading h2 { font-family: "Space Grotesk",sans-serif; font-size: 21px; margin: 0 0 5px; letter-spacing: -.5px; }
+    .section-heading p { color: var(--muted); font-size: 12px; margin: 0; }
+    .section-heading .text-link { font-size: 11px; color: var(--lime); }
+    .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 13px; margin: 0 0 35px; }
+    .stat {
+      background: linear-gradient(135deg,rgba(255,255,255,.045),rgba(255,255,255,.018));
+      border: 1px solid var(--line); border-radius: 15px; padding: 17px 18px;
+    }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; }
+    .stat-icon { font-size: 16px; }
+    .stat strong { display: block; font-family: "Space Grotesk",sans-serif; font-size: 24px; margin: 10px 0 2px; }
+    .stat small { color: #7d8499; font-size: 10px; }
+    .stat small b { color: var(--lime); font-weight: 600; }
+
+    .library { margin-bottom: 40px; }
+    .library-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 17px; }
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; }
+    .filter-chip { border: 1px solid transparent; background: transparent; padding: 8px 13px; border-radius: 10px; font-size: 11px; color: #9299ac; }
+    .filter-chip:hover { color: white; }
+    .filter-chip.selected { background: rgba(198,255,77,.1); border-color: rgba(198,255,77,.2); color: var(--lime); }
+    .search {
+      width: 210px; height: 37px; padding: 0 12px; outline: 0;
+      color: white; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      font-size: 11px;
+    }
+    .search:focus { border-color: rgba(198,255,77,.5); }
+    .game-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; }
+    .game-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--panel); border-radius: 16px; transition: transform .2s,border-color .2s; }
+    .game-card:hover { transform: translateY(-4px); border-color: rgba(198,255,77,.35); }
+    .game-art {
+      height: 145px; position: relative; overflow: hidden; background-size: cover; background-position: center;
+      background-color: #272543;
+    }
+    .game-art::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent,rgba(13,15,25,.75)); }
+    .game-art.football { background-image: linear-gradient(120deg,rgba(55,20,76,.1),rgba(13,20,35,.12)),url("https://images.openai.com/static-rsc-4/k9CqExWAg6xHv9MJdOMUggUgF3J_vu95GdIL6A4rrH7HBdQslgnh4KuxDqGWoNunTT2rf4uGB0HrG1QfohjmtqIfYY7PuPG3W5npTah6QE6iYUv_Kcew3rpxw3-yqzc2dgbNbyZGXgSNbfFMlvm7SV1qKoD5iBvvOpMJMphIslk?purpose=inline"); }
+    .game-art.racing { background-image: linear-gradient(120deg,rgba(15,35,52,.1),rgba(18,9,38,.1)),url("https://images.openai.com/static-rsc-4/Se4KPWnyCJkN4kXu964VA56lTApTSkEJat4c0JGv4PctCQUCmc9lN_qZUkUBSR_-zCZ4-Pngx1PgSw6bKPRtFWAGkEDLZjHiLbtZP0LuvYKCYfMjmxkq_H5X8W6jOfkUCvZU7UlYsUm-VEcPhrL4DAV5RBSMxYqOzHr2fC0b1Aw?purpose=inline"); }
+    .game-art.adventure { background-image: linear-gradient(120deg,rgba(28,52,36,.12),rgba(40,18,55,.15)),url("https://images.openai.com/static-rsc-4/9buWM-4Ugw04PDs9wSmpQBnViOp8ICK6nRdsqYAtQIxuQCZ30cR9ufhwrnLHZoYwHpNk9jNq0vNA374uJ5ab6k--BMN4PXGR7KL3t8hLCGePFUE3zBG00XyMRciUmV7Q2CMemiClvaoB5wnJjzAWBEWdfaBVtqTMyDhipz0KICE?purpose=inline"); }
+    .game-art.puzzle { background-image: linear-gradient(120deg,rgba(27,25,66,.08),rgba(44,14,57,.15)),url("https://images.openai.com/static-rsc-4/YLUg-YjCsEWTEp598oUlCBYh2zmH2D1pUb7cb8Im81fFkaPAhnU3jRtPDBrWgqbCURj7u_ict_ppUGOiZBwc50N6VpuGMGB-A0H2J5tQvhcbIDhLg7AM0XgFMbrB9Z-3oh1ufcBMuEzdH1I58krtD9lUx2P2i9WtZQK-VU0D-XQ?purpose=inline"); }
+    .game-art.neon { background: radial-gradient(ellipse at 60% 35%,#e0ff7966,transparent 13%),linear-gradient(140deg,#20415b,#312251 55%,#111522); }
+    .art-label { position: absolute; left: 12px; top: 11px; z-index: 1; background: rgba(10,12,20,.7); padding: 5px 8px; border-radius: 7px; font-size: 9px; }
+    .favorite { position: absolute; z-index: 1; top: 9px; right: 9px; border: 0; background: rgba(10,12,20,.65); width: 29px; height: 29px; border-radius: 9px; color: #d3d5e0; font-size: 15px; }
+    .favorite.saved { color: var(--pink); }
+    .game-info { padding: 13px; }
+    .game-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .game-title-row h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .rating { font-size: 10px; color: #ffc96a; white-space: nowrap; }
+    .game-meta { display: flex; justify-content: space-between; align-items: center; margin: 7px 0 12px; color: var(--muted); font-size: 10px; }
+    .play-button { width: 100%; padding: 9px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255,255,255,.045); font-size: 10px; font-weight: 600; }
+    .play-button:hover { border-color: rgba(198,255,77,.4); color: var(--lime); }
+    .empty-state { grid-column: 1/-1; padding: 35px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); text-align: center; font-size: 13px; }
+
+    .lower-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; margin-bottom: 42px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 19px; min-width: 0; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .panel-header h2 { margin: 0; font: 600 16px "Space Grotesk",sans-serif; }
+    .panel-header a, .panel-header button { color: var(--lime); font-size: 10px; border: 0; background: none; }
+    .lobby-panel { grid-column: 1/-1; }
+    .lobby-status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #747b8f; }
+    .status-dot.connected { background: var(--lime); box-shadow: 0 0 9px rgba(198,255,77,.7); }
+    .lobby-layout { display: grid; grid-template-columns: minmax(0,1fr) 220px; gap: 16px; }
+    .chat-messages { height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: rgba(5,7,13,.4); }
+    .chat-empty { color: var(--muted); font-size: 11px; margin: auto; text-align: center; }
+    .chat-message { font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+    .chat-message .chat-avatar { margin-right: 5px; }
+    .chat-message b { color: var(--lime); margin-right: 6px; }
+    .chat-message time { color: #777e92; font-size: 9px; margin-left: 6px; }
+    .chat-form { display: flex; gap: 8px; margin-top: 9px; }
+    .chat-form input { flex: 1; min-width: 0; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; color: white; outline: 0; font-size: 11px; }
+    .chat-form input:focus { border-color: rgba(198,255,77,.45); }
+    .chat-form button { border: 0; border-radius: 9px; padding: 0 14px; background: var(--lime); color: #111509; font-weight: 700; font-size: 11px; }
+    .online-list { display: flex; flex-direction: column; gap: 9px; }
+    .online-heading { color: var(--muted); text-transform: uppercase; font-size: 9px; letter-spacing: 1px; margin-bottom: 3px; }
+    .online-player { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+    .online-player .avatar { width: 25px; height: 25px; font-size: 13px; }
+    .lobby-login-prompt { color: var(--muted); font-size: 11px; line-height: 1.6; margin-bottom: 10px; }
+    .auth-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .auth-tab { padding: 9px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 11px; }
+    .auth-tab.selected { color: var(--lime); border-bottom-color: var(--lime); }
+    .form-error { min-height: 18px; color: #ff91a4; font-size: 11px; margin: 0 0 8px; }
+    .leader-row { display: grid; grid-template-columns: 25px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
+    .leader-row:last-child { border-bottom: 0; }
+    .rank { color: #778096; font-size: 11px; text-align: center; }
+    .rank.top { color: var(--lime); font-weight: 700; }
+    .leader-person { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .leader-person .avatar { width: 31px; height: 31px; flex: none; }
+    .leader-name { font-size: 11px; font-weight: 600; }
+    .leader-level { color: var(--muted); font-size: 9px; margin-top: 2px; }
+    .leader-score { font: 600 11px "Space Grotesk",sans-serif; }
+    .tournament { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.025); padding: 12px; border-radius: 12px; margin-bottom: 10px; }
+    .tourney-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(165,131,255,.14); font-size: 17px; flex: none; }
+    .tourney-info { flex: 1; min-width: 0; }
+    .tourney-info b { display: block; font-size: 11px; margin-bottom: 4px; }
+    .tourney-info small { color: var(--muted); font-size: 9px; }
+    .join-button { border: 1px solid rgba(198,255,77,.28); background: rgba(198,255,77,.08); color: var(--lime); padding: 7px 9px; border-radius: 8px; font-size: 9px; }
+    .join-button.joined { color: #aab0c2; border-color: var(--line); background: transparent; }
+    footer { border-top: 1px solid var(--line); color: #747b8f; font-size: 10px; padding: 20px 0 25px; display: flex; justify-content: space-between; }
+    footer b { color: #a8adbf; font-weight: 500; }
+
+    dialog { color: var(--text); background: #111522; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 0; width: min(440px,calc(100% - 30px)); box-shadow: 0 24px 100px #000b; }
+    dialog::backdrop { background: rgba(3,5,12,.76); backdrop-filter: blur(7px); }
+    .dialog-content { padding: 23px; }
+    .dialog-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .dialog-header h2 { font: 600 18px "Space Grotesk",sans-serif; margin: 0; }
+    .close-button { border: 0; background: rgba(255,255,255,.07); width: 30px; height: 30px; border-radius: 9px; }
+    .dialog-copy { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .game-status { border-radius: 12px; background: var(--panel-2); padding: 24px 16px; text-align: center; margin: 18px 0; }
+    .game-status strong { font: 600 22px "Space Grotesk",sans-serif; display: block; }
+    .game-status p { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+    .reaction-pad { width: 100%; min-height: 115px; border: 1px solid var(--line); border-radius: 13px; background: #27213c; font-weight: 700; font-size: 15px; }
+    .reaction-pad.waiting { background: #6a293c; }
+    .reaction-pad.ready { background: #3b6b28; color: #efffd8; }
+    .field { display: block; margin: 13px 0; color: #aeb4c6; font-size: 11px; }
+    .field[hidden] { display: none; }
+    .field input, .field select { display: block; width: 100%; margin-top: 7px; padding: 10px; color: white; outline: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; }
+    .admin-list { display: grid; gap: 7px; margin: 14px 0; }
+    .admin-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--panel-2); padding: 9px 10px; border-radius: 9px; font-size: 11px; }
+    .delete-game { border: 0; background: transparent; color: #ff8798; }
+    .toast { position: fixed; z-index: 4; left: 50%; bottom: 25px; transform: translate(-50%,20px); opacity: 0; pointer-events: none; background: #242a3b; border: 1px solid var(--line); padding: 11px 16px; border-radius: 11px; font-size: 11px; transition: .2s; }
+    .toast.show { transform: translate(-50%,0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .shell { padding: 0 24px; }
+      .nav { gap: 17px; }
+      .game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .hero { min-height: 355px; background-position: 58% center; }
+      .hero-content { padding: 48px 38px; }
+    }
+    @media (max-width: 620px) {
+      .shell { padding: 0 15px; }
+      .topbar { height: 65px; }
+      .nav { display: none; }
+      .mobile-menu { display: grid; }
+      .avatar-button .player-label { display: none; }
+      .hero { margin-top: 17px; min-height: 365px; background-position: 62% center; }
+      .hero-content { padding: 43px 23px; }
+      .hero h1 { letter-spacing: -2px; font-size: 48px; }
+      .hero p { max-width: 260px; font-size: 12px; }
+      .hero-foot { right: 15px; bottom: 14px; font-size: 8px; }
+      .stats { grid-template-columns: repeat(2,1fr); gap: 9px; margin-bottom: 28px; }
+      .stat { padding: 13px; }
+      .stat strong { font-size: 21px; }
+      .library-toolbar { align-items: stretch; flex-direction: column-reverse; }
+      .search { width: 100%; }
+      .filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+      .filter-chip { white-space: nowrap; }
+      .game-grid { gap: 10px; }
+      .game-art { height: 120px; }
+      .game-info { padding: 10px; }
+      .game-title-row h3 { font-size: 11px; }
+      .lower-grid { grid-template-columns: 1fr; gap: 12px; }
+      .lobby-layout { grid-template-columns: 1fr; }
+      .online-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .online-heading { grid-column: 1/-1; }
+      footer { gap: 10px; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#" aria-label="GAMEVERSE bosh sahifa">
+      <span class="brand-mark">✳</span><span>GAME<em>VERSE</em></span>
+    </a>
+    <nav class="nav" aria-label="Asosiy menyu">
+      <a class="active" href="#home">Bosh sahifa</a>
+      <a href="#games">O‘yinlar</a>
+      <a href="#leaderboard">Reyting</a>
+      <a href="#tournaments">Turnirlar</a>
+      <a href="#lobby">Lobby</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-button" id="adminOpen" aria-label="Admin panel" title="Admin panel">⚙</button>
+      <button class="avatar-button" id="profileOpen" aria-label="Profilni tahrirlash"><span class="avatar" id="navAvatar">🎮</span><span class="player-label" id="navName">Player One</span></button>
+      <button class="icon-button mobile-menu" id="mobileMenu" aria-label="O‘yinlar bo‘limi">☰</button>
+    </div>
+  </header>
+
+  <main class="shell" id="home">
+    <section class="hero" aria-label="GAMEVERSE bosh sahifasi">
+      <div class="hero-content">
+        <div class="eyebrow">◉ &nbsp; O‘yinlar olamiga xush kelibsiz</div>
+        <h1>ENTER THE<br><span>GAME WORLD</span></h1>
+        <p>O‘yna. Raqobat qil. G‘alaba qozon. Sevimli o‘yinlaringni kashf et va o‘z rekordlaringni yangila.</p>
+        <button class="button-primary" id="exploreButton">O‘YINLARNI KO‘RISH &nbsp; ↗</button>
+      </div>
+      <div class="hero-foot">YANGI OLAM. YANGI IMKONIYATLAR.</div>
+    </section>
+
+    <section class="stats" aria-label="Platforma statistikasi">
+      <article class="stat"><div class="stat-top"><span>O‘yinlar</span><span class="stat-icon">▦</span></div><strong id="statGames">05</strong><small>Tanlab olingan kolleksiya</small></article>
+      <article class="stat"><div class="stat-top"><span>Onlayn o‘yinchilar</span><span class="stat-icon">♙</span></div><strong id="onlinePlayerCount">0</strong><small>Hozir lobbyda</small></article>
+      <article class="stat"><div class="stat-top"><span>Turnirlar</span><span class="stat-icon">♜</span></div><strong>08</strong><small>Ro‘yxatdan o‘tish ochiq</small></article>
+      <article class="stat"><div class="stat-top"><span>Sening ochkolaring</span><span class="stat-icon">✦</span></div><strong id="statScore">1,240</strong><small id="statLevel">Level 08 · Yangi o‘yinchi</small></article>
+    </section>
+
+    <section class="library" id="games">
+      <div class="section-heading">
+        <div><h2>O‘yinlar kutubxonasi</h2><p>Bugun qaysi olamni zabt etamiz?</p></div>
+        <button class="text-link" id="favoritesShortcut">♡ Sevimlilar</button>
+      </div>
+      <div class="library-toolbar">
+        <div class="filters" role="group" aria-label="Janr bo‘yicha filtrlash">
+          <button class="filter-chip selected" data-filter="all">Barchasi</button>
+          <button class="filter-chip" data-filter="football">⚽ Football</button>
+          <button class="filter-chip" data-filter="racing">🏎 Racing</button>
+          <button class="filter-chip" data-filter="adventure">🌲 Adventure</button>
+          <button class="filter-chip" data-filter="puzzle">🧩 Puzzle</button>
+          <button class="filter-chip" data-filter="favorites">♡ Sevimlilar</button>
+        </div>
+        <input class="search" id="gameSearch" type="search" placeholder="⌕  O‘yin qidirish..." aria-label="O‘yin qidirish">
+      </div>
+      <div class="game-grid" id="gameGrid"></div>
+    </section>
+
+    <div class="lower-grid">
+      <section class="panel" id="leaderboard">
+        <div class="panel-header"><h2>🏆 &nbsp; Eng zo‘r o‘yinchilar</h2><a href="#leaderboard">Haftalik reyting</a></div>
+        <div id="leaderList"><div class="chat-empty">Reyting yuklanmoqda…</div></div>
+      </section>
+      <section class="panel" id="tournaments">
+        <div class="panel-header"><h2>⚡ &nbsp; Turnirlar</h2><button id="tournamentInfo">Barchasi ↗</button></div>
+        <div class="tournament"><div class="tourney-icon">⚽</div><div class="tourney-info"><b>Neon Football Cup</b><small>Bugun, 20:00 · Mukofot: 5,000 XP</small></div><button class="join-button" data-tournament="Neon Football Cup">Qo‘shilish</button></div>
+        <div class="tournament"><div class="tourney-icon">🏎</div><div class="tourney-info"><b>Midnight Drift</b><small>Ertaga, 18:30 · Mukofot: 3,500 XP</small></div><button class="join-button" data-tournament="Midnight Drift">Qo‘shilish</button></div>
+        <div class="tournament"><div class="tourney-icon">🧩</div><div class="tourney-info"><b>Mind Sprint</b><small>20-dekabr · Mukofot: 2,000 XP</small></div><button class="join-button" data-tournament="Mind Sprint">Qo‘shilish</button></div>
+      </section>
+    </div>
+    <section class="panel lobby-panel" id="lobby">
+      <div class="panel-header">
+        <h2>💬 &nbsp; Jonli o‘yinchilar lobby-si</h2>
+        <div class="lobby-status"><span class="status-dot" id="connectionDot"></span><span id="connectionStatus">Tizimga kiring</span></div>
+      </div>
+      <div class="lobby-layout">
+        <div>
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+            <div class="chat-empty" id="chatEmpty">Jonli chatga qo‘shilish uchun hisobingizga kiring yoki ro‘yxatdan o‘ting.</div>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <input id="chatInput" maxlength="500" placeholder="Xabar yozing..." aria-label="Chat xabari" disabled>
+            <button type="submit" id="chatSend" disabled>Yuborish</button>
+          </form>
+        </div>
+        <aside class="online-list" id="onlinePlayers" aria-label="Lobby-dagi o‘yinchilar">
+          <div class="online-heading">Onlayn o‘yinchilar · <span id="onlineCount">0</span></div>
+          <div class="chat-empty">Hozircha hech kim yo‘q</div>
+        </aside>
+      </div>
+    </section>
+    <footer><span>© 2025 <b>GAMEVERSE</b> — O‘yinlar olami</span><span>O‘yna. Raqobat qil. G‘alaba qozon.</span></footer>
+  </main>
+
+  <dialog id="playDialog">
+    <div class="dialog-content">
+      <div class="dialog-header"><h2 id="playTitle">Neon Reflex</h2><button class="close-button" data-close="playDialog" aria-label="Yopish">×</button></div>
+      <p class="dialog-copy">Reaksiya tezligingni sinab ko‘r. Signal yashilga o‘zgarganda imkon qadar tez bos!</p>
+      <div class="game-status"><strong id="reactionResult">Tayyor bo‘lsang boshlaymiz</strong><p id="reactionHint">O‘yin natijasi profilingga yoziladi</p></div>
+      <button class="reaction-pad" id="reactionPad">BOSHLASH</button>
+    </div>
+  </dialog>
+
+  <dialog id="profileDialog">
+    <form class="dialog-content" id="profileForm">
+      <div class="dialog-header"><h2>O‘yinchi profiling</h2><button type="button" class="close-button" data-close="profileDialog" aria-label="Yopish">×</button></div>
+      <label class="field">O‘yinchi ismi<input id="profileName" maxlength="20" required></label>
+      <label class="field">Avatar
+        <select id="profileAvatar"><option>🎮</option><option>👾</option><option>🦊</option><option>🐼</option><option>🚀</option><option>🐲</option></select>
+      </label>
+      <button class="button-primary" type="submit">SAQLASH</button>
+      <button class="button-secondary" id="logoutButton" type="button" style="margin-left:8px">CHIQISH</button>
+    </form>
+  </dialog>
+
+  <dialog id="authDialog">
+    <form class="dialog-content" id="authForm">
+      <div class="dialog-header"><h2 id="authTitle">GAMEVERSE’ga kirish</h2><button type="button" class="close-button" data-close="authDialog" aria-label="Yopish">×</button></div>
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab selected" type="button" data-auth-mode="login">Kirish</button>
+        <button class="auth-tab" type="button" data-auth-mode="signup">Ro‘yxatdan o‘tish</button>
+      </div>
+      <label class="field" id="authNameField" hidden>O‘yinchi ismi<input id="authName" maxlength="20" autocomplete="nickname"></label>
+      <label class="field">Email<input id="authEmail" type="email" maxlength="254" autocomplete="email" required></label>
+      <label class="field">Parol<input id="authPassword" type="password" minlength="8" maxlength="72" autocomplete="current-password" required></label>
+      <p class="form-error" id="authError" role="alert"></p>
+      <button class="button-primary" id="authSubmit" type="submit">KIRISH</button>
+    </form>
+  </dialog>
+
+  <dialog id="adminDialog">
+    <form class="dialog-content" id="adminForm">
+      <div class="dialog-header"><h2>⚙ Admin panel</h2><button type="button" class="close-button" data-close="adminDialog" aria-label="Yopish">×</button></div>
+      <p class="dialog-copy">O‘yinlar ro‘yxatini shu qurilmada boshqaring.</p>
+      <label class="field">O‘yin nomi<input id="newGameName" maxlength="32" placeholder="Masalan, Space Runner" required></label>
+      <label class="field">Janr<select id="newGameCategory"><option value="football">Football</option><option value="racing">Racing</option><option value="adventure">Adventure</option><option value="puzzle">Puzzle</option></select></label>
+      <button class="button-primary" type="submit">+ O‘YIN QO‘SHISH</button>
+      <div class="admin-list" id="adminList"></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const starterGames = [
+      { id: "football", name: "Rematch: Street League", category: "football", tag: "SPORT", rating: "4.9", players: "1.2k", art: "football" },
+      { id: "racing", name: "Raccoon Racing", category: "racing", tag: "RACING", rating: "4.8", players: "856", art: "racing" },
+      { id: "adventure", name: "Wildwood: The Lost", category: "adventure", tag: "ADVENTURE", rating: "4.7", players: "642", art: "adventure" },
+      { id: "puzzle", name: "Cubikolor", category: "puzzle", tag: "PUZZLE", rating: "4.9", players: "2.1k", art: "puzzle" },
+      { id: "neon-reflex", name: "Neon Reflex", category: "puzzle", tag: "ARCADE", rating: "5.0", players: "1.4k", art: "neon" }
+    ];
+    const readStore = (key, fallback) => {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.warn("Local storage could not be read:", error);
+        return fallback;
+      }
+    };
+    const saveStore = (key, value) => {
+      try { localStorage.setItem(key, JSON.stringify(value)); }
+      catch (error) { showToast("Saqlash imkoni bo‘lmadi. Brauzer xotirasini tekshiring."); }
+    };
+    let games = readStore("gameverse.games", starterGames);
+    let favorites = readStore("gameverse.favorites", []);
+    let profile = { name: "Mehmon", email: "", avatar: "🎮", score: 0, level: 1 };
+    let currentUser = null;
+    let lobbySocket = null;
+    let leaderboardData = [];
+    let joined = readStore("gameverse.joined", []);
+    let activeFilter = "all";
+    let searchQuery = "";
+    let activeGame = null;
+    let reactionState = "idle";
+    let reactionTimeout = null;
+    let activeRoundId = null;
+    let toastTimer;
+
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    async function api(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "Server bilan bog‘lanishda xatolik.");
+      return body;
+    }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+    function renderGames() {
+      const grid = document.getElementById("gameGrid");
+      const filtered = games.filter(game => {
+        const matchesFilter = activeFilter === "all" || (activeFilter === "favorites" ? favorites.includes(game.id) : game.category === activeFilter);
+        return matchesFilter && game.name.toLocaleLowerCase("uz").includes(searchQuery.toLocaleLowerCase("uz"));
+      });
+      grid.innerHTML = filtered.length ? filtered.map(game => `
+        <article class="game-card">
+          <div class="game-art ${escapeHtml(game.art)}">
+            <span class="art-label">${escapeHtml(game.tag || game.category.toUpperCase())}</span>
+            <button class="favorite ${favorites.includes(game.id) ? "saved" : ""}" data-favorite="${escapeHtml(game.id)}" aria-label="${favorites.includes(game.id) ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo‘shish"}">${favorites.includes(game.id) ? "♥" : "♡"}</button>
+          </div>
+          <div class="game-info">
+            <div class="game-title-row"><h3>${escapeHtml(game.name)}</h3><span class="rating">★ ${escapeHtml(game.rating || "4.8")}</span></div>
+            <div class="game-meta"><span>${escapeHtml(game.category[0].toUpperCase() + game.category.slice(1))}</span><span>♙ ${escapeHtml(game.players || "Yangi")}</span></div>
+            <button class="play-button" data-play="${escapeHtml(game.id)}">▶ &nbsp; HOZIR O‘YNASH</button>
+          </div>
+        </article>`).join("") : '<div class="empty-state">Bu yerda hozircha o‘yin topilmadi. Boshqa qidiruvni sinab ko‘ring.</div>';
+      document.getElementById("statGames").textContent = String(games.length).padStart(2, "0");
+    }
+    function renderProfile() {
+      document.getElementById("navName").textContent = currentUser ? profile.name : "Kirish";
+      document.getElementById("navAvatar").textContent = currentUser ? profile.avatar : "↗";
+      document.getElementById("statScore").textContent = currentUser ? profile.score.toLocaleString("en-US") : "—";
+      document.getElementById("statLevel").textContent = currentUser ? `Level ${String(profile.level).padStart(2, "0")} · Faol o‘yinchi` : "Reyting uchun tizimga kiring";
+      document.getElementById("profileOpen").setAttribute("aria-label", currentUser ? "Profilni tahrirlash" : "Tizimga kirish");
+    }
+    function renderLeaderboard(players = leaderboardData) {
+      const list = document.getElementById("leaderList");
+      list.innerHTML = players.length ? players.map((item, index) => `
+        <div class="leader-row"><span class="rank ${index < 3 ? "top" : ""}">${String(index + 1).padStart(2, "0")}</span>
+          <div class="leader-person"><span class="avatar">${escapeHtml(item.avatar)}</span><div><div class="leader-name">${escapeHtml(item.name)}</div><div class="leader-level">Level ${item.level}</div></div></div>
+          <span class="leader-score">${item.score.toLocaleString("en-US")} XP</span></div>`).join("") :
+        '<div class="chat-empty">Hali reytingda o‘yinchi yo‘q. Birinchi bo‘lib o‘yna!</div>';
+    }
+    function renderAdminList() {
+      document.getElementById("adminList").innerHTML = games.map(game =>
+        `<div class="admin-item"><span>${escapeHtml(game.name)} · ${escapeHtml(game.category)}</span><button class="delete-game" data-delete="${escapeHtml(game.id)}" aria-label="${escapeHtml(game.name)} o‘yinini o‘chirish">O‘chirish</button></div>`
+      ).join("");
+    }
+    let authMode = "login";
+    function setAuthMode(mode) {
+      authMode = mode;
+      const signup = mode === "signup";
+      document.getElementById("authTitle").textContent = signup ? "GAMEVERSE hisobini yarating" : "GAMEVERSE’ga kirish";
+      document.getElementById("authNameField").hidden = !signup;
+      document.getElementById("authName").required = signup;
+      document.getElementById("authPassword").autocomplete = signup ? "new-password" : "current-password";
+      document.getElementById("authSubmit").textContent = signup ? "HISOB YARATISH" : "KIRISH";
+      document.getElementById("authError").textContent = "";
+      document.querySelectorAll("[data-auth-mode]").forEach(button => button.classList.toggle("selected", button.dataset.authMode === mode));
+    }
+    function openAuth(mode = "login") {
+      setAuthMode(mode);
+      document.getElementById("authDialog").showModal();
+    }
+    function setCurrentUser(user) {
+      currentUser = user;
+      profile = user || { name: "Mehmon", email: "", avatar: "🎮", score: 0, level: 1 };
+      renderProfile();
+      const chatInput = document.getElementById("chatInput");
+      chatInput.disabled = !user;
+      document.getElementById("chatSend").disabled = !user;
+      if (user) {
+        connectLobby();
+      } else {
+        if (lobbySocket) lobbySocket.disconnect();
+        lobbySocket = null;
+        document.getElementById("connectionDot").classList.remove("connected");
+        document.getElementById("connectionStatus").textContent = "Tizimga kiring";
+        document.getElementById("onlineCount").textContent = "0";
+        document.getElementById("onlinePlayers").innerHTML = '<div class="online-heading">Onlayn o‘yinchilar · <span id="onlineCount">0</span></div><div class="chat-empty">Hozircha hech kim yo‘q</div>';
+        document.getElementById("chatMessages").innerHTML = '<div class="chat-empty" id="chatEmpty">Jonli chatga qo‘shilish uchun hisobingizga kiring yoki ro‘yxatdan o‘ting.</div>';
+      }
+    }
+    function renderChatMessage(message) {
+      const container = document.getElementById("chatMessages");
+      const empty = document.getElementById("chatEmpty");
+      if (empty) empty.remove();
+      const row = document.createElement("div");
+      row.className = "chat-message";
+      const avatar = document.createElement("span");
+      avatar.className = "chat-avatar";
+      avatar.textContent = message.avatar;
+      const name = document.createElement("b");
+      name.textContent = message.name;
+      const content = document.createElement("span");
+      content.textContent = message.message;
+      const time = document.createElement("time");
+      time.textContent = new Date(message.createdAt).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+      row.append(avatar, name, content, time);
+      container.append(row);
+      container.scrollTop = container.scrollHeight;
+    }
+    function renderOnlinePlayers(players) {
+      const container = document.getElementById("onlinePlayers");
+      container.replaceChildren();
+      const heading = document.createElement("div");
+      heading.className = "online-heading";
+      heading.append("Onlayn o‘yinchilar · ");
+      const count = document.createElement("span");
+      count.id = "onlineCount";
+      count.textContent = String(players.length);
+      heading.append(count);
+      container.append(heading);
+      if (!players.length) {
+        const empty = document.createElement("div");
+        empty.className = "chat-empty";
+        empty.textContent = "Hozircha hech kim yo‘q";
+        container.append(empty);
+        return;
+      }
+      players.forEach(player => {
+        const row = document.createElement("div");
+        row.className = "online-player";
+        const avatar = document.createElement("span");
+        avatar.className = "avatar";
+        avatar.textContent = player.avatar;
+        const name = document.createElement("span");
+        name.textContent = player.name;
+        row.append(avatar, name);
+        container.append(row);
+      });
+    }
+    function connectLobby() {
+      if (lobbySocket) lobbySocket.disconnect();
+      lobbySocket = io();
+      lobbySocket.on("connect", () => {
+        document.getElementById("connectionDot").classList.add("connected");
+        document.getElementById("connectionStatus").textContent = "Jonli · ulandi";
+      });
+      lobbySocket.on("connect_error", error => {
+        document.getElementById("connectionDot").classList.remove("connected");
+        document.getElementById("connectionStatus").textContent = "Ulanish xatosi";
+        console.error("Lobby connection failed:", error.message);
+      });
+      lobbySocket.on("disconnect", () => {
+        document.getElementById("connectionDot").classList.remove("connected");
+        document.getElementById("connectionStatus").textContent = "Qayta ulanmoqda…";
+      });
+      lobbySocket.on("lobby:history", messages => {
+        const container = document.getElementById("chatMessages");
+        container.innerHTML = "";
+        if (!messages.length) {
+          container.innerHTML = '<div class="chat-empty" id="chatEmpty">Birinchi xabarni yuboring va suhbatni boshlang!</div>';
+        } else messages.forEach(renderChatMessage);
+      });
+      lobbySocket.on("lobby:presence", renderOnlinePlayers);
+      lobbySocket.on("chat:message", renderChatMessage);
+      lobbySocket.on("leaderboard:update", players => {
+        leaderboardData = players;
+        renderLeaderboard();
+      });
+      lobbySocket.on("stats:update", stats => {
+        document.getElementById("onlinePlayerCount").textContent = String(stats.onlinePlayers);
+      });
+    }
+    function startGame(game) {
+      if (!currentUser) {
+        openAuth("login");
+        showToast("O‘ynash va natijani saqlash uchun tizimga kiring.");
+        return;
+      }
+      activeGame = game;
+      reactionState = "idle";
+      activeRoundId = null;
+      document.getElementById("playTitle").textContent = game.name;
+      document.getElementById("reactionResult").textContent = "Tayyor bo‘lsang boshlaymiz";
+      document.getElementById("reactionHint").textContent = "Reaksiya o‘yinida natija profilingga yoziladi";
+      const pad = document.getElementById("reactionPad");
+      pad.className = "reaction-pad";
+      pad.disabled = false;
+      pad.textContent = "BOSHLASH";
+      document.getElementById("playDialog").showModal();
+    }
+
+    document.getElementById("gameGrid").addEventListener("click", event => {
+      const favoriteButton = event.target.closest("[data-favorite]");
+      if (favoriteButton) {
+        const id = favoriteButton.dataset.favorite;
+        favorites = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
+        saveStore("gameverse.favorites", favorites);
+        renderGames();
+        return;
+      }
+      const playButton = event.target.closest("[data-play]");
+      if (playButton) {
+        const game = games.find(item => item.id === playButton.dataset.play);
+        if (game) startGame(game);
+      }
+    });
+    document.querySelectorAll(".filter-chip").forEach(button => button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll(".filter-chip").forEach(chip => chip.classList.toggle("selected", chip === button));
+      renderGames();
+    }));
+    document.getElementById("gameSearch").addEventListener("input", event => { searchQuery = event.target.value.trim(); renderGames(); });
+    document.getElementById("favoritesShortcut").addEventListener("click", () => {
+      activeFilter = "favorites";
+      document.querySelectorAll(".filter-chip").forEach(chip => chip.classList.toggle("selected", chip.dataset.filter === "favorites"));
+      renderGames();
+    });
+    document.getElementById("exploreButton").addEventListener("click", () => document.getElementById("games").scrollIntoView({ behavior: "smooth" }));
+    document.getElementById("mobileMenu").addEventListener("click", () => document.getElementById("games").scrollIntoView({ behavior: "smooth" }));
+    document.getElementById("profileOpen").addEventListener("click", () => {
+      if (!currentUser) {
+        openAuth("login");
+        return;
+      }
+      document.getElementById("profileName").value = profile.name;
+      document.getElementById("profileAvatar").value = profile.avatar;
+      document.getElementById("profileDialog").showModal();
+    });
+    document.getElementById("profileForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        const { user } = await api("/api/profile", {
+          method: "PATCH",
+          body: JSON.stringify({
+            name: document.getElementById("profileName").value.trim(),
+            avatar: document.getElementById("profileAvatar").value
+          })
+        });
+        setCurrentUser(user);
+        document.getElementById("profileDialog").close();
+        showToast("Profil serverda saqlandi!");
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try {
+        await api("/api/auth/logout", { method: "POST", body: "{}" });
+        setCurrentUser(null);
+        document.getElementById("profileDialog").close();
+        showToast("Hisobdan chiqdingiz.");
+      } catch (error) { showToast(error.message); }
+    });
+    document.querySelectorAll("[data-auth-mode]").forEach(button => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
+    document.getElementById("authForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = document.getElementById("authSubmit");
+      const errorBox = document.getElementById("authError");
+      const payload = {
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value
+      };
+      if (authMode === "signup") payload.name = document.getElementById("authName").value.trim();
+      submit.disabled = true;
+      errorBox.textContent = "";
+      try {
+        const endpoint = authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+        const { user } = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
+        setCurrentUser(user);
+        document.getElementById("authDialog").close();
+        document.getElementById("authForm").reset();
+        setAuthMode("login");
+        const { players } = await api("/api/leaderboard");
+        leaderboardData = players;
+        renderLeaderboard();
+        showToast(`Xush kelibsiz, ${user.name}!`);
+      } catch (error) {
+        errorBox.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+    document.getElementById("chatForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const input = document.getElementById("chatInput");
+      const message = input.value.trim();
+      if (!message || !lobbySocket || !lobbySocket.connected) {
+        if (message) showToast("Lobby serveriga ulanish kutilmoqda.");
+        return;
+      }
+      lobbySocket.emit("chat:send", message, result => {
+        if (result && result.error) showToast(result.error);
+      });
+      input.value = "";
+    });
+    document.getElementById("adminOpen").addEventListener("click", () => { renderAdminList(); document.getElementById("adminDialog").showModal(); });
+    document.getElementById("adminForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = document.getElementById("newGameName").value.trim();
+      if (!name) return;
+      const category = document.getElementById("newGameCategory").value;
+      games.push({ id: `custom-${Date.now()}`, name, category, tag: "YANGI", rating: "5.0", players: "Yangi", art: "neon" });
+      saveStore("gameverse.games", games);
+      document.getElementById("newGameName").value = "";
+      renderGames();
+      renderAdminList();
+      showToast("Yangi o‘yin qo‘shildi!");
+    });
+    document.getElementById("adminList").addEventListener("click", event => {
+      const button = event.target.closest("[data-delete]");
+      if (!button) return;
+      games = games.filter(game => game.id !== button.dataset.delete);
+      favorites = favorites.filter(id => id !== button.dataset.delete);
+      saveStore("gameverse.games", games);
+      saveStore("gameverse.favorites", favorites);
+      renderGames();
+      renderAdminList();
+      showToast("O‘yin katalogdan olib tashlandi.");
+    });
+    document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => document.getElementById(button.dataset.close).close()));
+    document.querySelectorAll(".join-button").forEach(button => {
+      const name = button.dataset.tournament;
+      if (joined.includes(name)) { button.textContent = "Ro‘yxatdan o‘tdi ✓"; button.classList.add("joined"); }
+      button.addEventListener("click", () => {
+        if (!currentUser) {
+          openAuth("login");
+          showToast("Turnirga qo‘shilish uchun tizimga kiring.");
+          return;
+        }
+        if (!joined.includes(name)) {
+          joined.push(name);
+          saveStore("gameverse.joined", joined);
+          button.textContent = "Ro‘yxatdan o‘tdi ✓";
+          button.classList.add("joined");
+          showToast(`${name} turniriga qo‘shildingiz!`);
+        } else showToast("Siz bu turnirda ro‘yxatdan o‘tgansiz.");
+      });
+    });
+    document.getElementById("tournamentInfo").addEventListener("click", () => showToast("Barcha turnirlar ro‘yxati shu sahifada ko‘rsatilgan."));
+
+    document.getElementById("reactionPad").addEventListener("click", async () => {
+      const pad = document.getElementById("reactionPad");
+      const result = document.getElementById("reactionResult");
+      const hint = document.getElementById("reactionHint");
+      if (reactionState === "idle" || reactionState === "done") {
+        if (!currentUser) {
+          document.getElementById("playDialog").close();
+          openAuth("login");
+          return;
+        }
+        reactionState = "waiting";
+        pad.disabled = true;
+        pad.className = "reaction-pad waiting";
+        pad.textContent = "YASHIL SIGNALNI KUT...";
+        result.textContent = "Diqqat!";
+        hint.textContent = "Yashil bo‘lmasidan bosma";
+        try {
+          const round = await api("/api/reaction/start", { method: "POST", body: "{}" });
+          activeRoundId = round.roundId;
+          pad.disabled = false;
+          reactionTimeout = setTimeout(() => {
+            if (reactionState !== "waiting") return;
+            reactionState = "ready";
+            pad.className = "reaction-pad ready";
+            pad.textContent = "BOS!";
+            result.textContent = "HOZIR!";
+            hint.textContent = "Tez bos!";
+          }, round.waitMs);
+        } catch (error) {
+          reactionState = "idle";
+          pad.disabled = false;
+          result.textContent = error.message;
+          hint.textContent = "Server bilan ulanishni tekshiring";
+          pad.className = "reaction-pad";
+          pad.textContent = "QAYTA URINISH";
+        }
+      } else if (reactionState === "waiting") {
+        clearTimeout(reactionTimeout);
+        pad.disabled = true;
+        reactionState = "done";
+        const roundId = activeRoundId;
+        activeRoundId = null;
+        if (roundId) {
+          try { await api("/api/reaction/result", { method: "POST", body: JSON.stringify({ roundId }) }); }
+          catch (error) { hint.textContent = error.message; }
+        }
+        pad.className = "reaction-pad";
+        pad.disabled = false;
+        pad.textContent = "QAYTA URINISH";
+        result.textContent = "Juda erta!";
+        if (!hint.textContent.includes("erta")) hint.textContent = "Signal yashil bo‘lganda bosish kerak edi";
+      } else if (reactionState === "ready") {
+        pad.disabled = true;
+        reactionState = "done";
+        pad.className = "reaction-pad";
+        pad.textContent = "QAYTA O‘YNASH";
+        const roundId = activeRoundId;
+        activeRoundId = null;
+        try {
+          const score = await api("/api/reaction/result", { method: "POST", body: JSON.stringify({ roundId }) });
+          result.textContent = `${score.elapsedMs} ms`;
+          hint.textContent = `Ajoyib reaksiya! +${score.points} XP`;
+          setCurrentUser(score.user);
+          showToast(`+${score.points} XP — natija serverda saqlandi!`);
+        } catch (error) {
+          result.textContent = "Natijani saqlab bo‘lmadi";
+          hint.textContent = error.message;
+        } finally {
+          pad.disabled = false;
+        }
+      }
+    });
+    document.getElementById("playDialog").addEventListener("close", () => clearTimeout(reactionTimeout));
+    renderGames();
+    renderProfile();
+    setCurrentUser(null);
+    api("/api/me").then(async ({ user }) => {
+      if (user) setCurrentUser(user);
+      const [{ players }, stats] = await Promise.all([api("/api/leaderboard"), api("/api/stats")]);
+      leaderboardData = players;
+      renderLeaderboard();
+      document.getElementById("onlinePlayerCount").textContent = String(stats.onlinePlayers);
+    }).catch(error => {
+      document.getElementById("connectionStatus").textContent = "Serverga ulanib bo‘lmadi";
+      document.getElementById("leaderList").innerHTML = `<div class="chat-empty">${escapeHtml(error.message)} · npm start</div>`;
+    });
+  </script>
+</body>
+</html>
