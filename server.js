@@ -59,6 +59,15 @@ const onlineSockets = new Map();
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "16kb" }));
+app.use((error, req, res, next) => {
+  if (req.path.startsWith("/api") && error?.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "Noto‘g‘ri JSON so‘rov." });
+  }
+  if (req.path.startsWith("/api") && error?.type === "entity.too.large") {
+    return res.status(413).json({ error: "So‘rov hajmi juda katta." });
+  }
+  next(error);
+});
 
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -176,6 +185,7 @@ app.post("/api/auth/signup", loginRateLimit, async (req, res) => {
       VALUES (?, ?, ?, ?, ?)
     `).run(email, name, avatar, passwordHash, Date.now());
     const user = database.prepare("SELECT * FROM users WHERE id = ?").get(result.lastInsertRowid);
+    loginAttempts.delete(req.ip);
     issueSession(user.id, res);
     res.status(201).json({ user: getPublicUser(user) });
     io.emit("leaderboard:update", getLeaderboard());
@@ -192,6 +202,7 @@ app.post("/api/auth/login", loginRateLimit, async (req, res) => {
   const user = database.prepare("SELECT * FROM users WHERE email = ?").get(email);
   const matches = user && password.length <= 72 ? await bcrypt.compare(password, user.password_hash) : false;
   if (!matches) return res.status(401).json({ error: "Email yoki parol noto‘g‘ri." });
+  loginAttempts.delete(req.ip);
   issueSession(user.id, res);
   res.json({ user: getPublicUser(user) });
 });
@@ -334,6 +345,7 @@ server.listen(PORT, () => {
 });
 
 function shutdown() {
+  io.close();
   server.close(() => {
     database.close();
     process.exit(0);
